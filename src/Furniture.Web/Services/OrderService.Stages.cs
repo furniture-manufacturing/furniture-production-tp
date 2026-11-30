@@ -16,6 +16,8 @@ public sealed partial class OrderService
         stage.StartedAt ??= now;
         if (stage.Type == StageType.Delivery)
             SetStatus(order, OrderStatus.Delivery, employeeId);
+        if (stage.Type == StageType.Assembly)
+            SetStatus(order, OrderStatus.Assembly, employeeId);
         History(order, employeeId, "Назначение принято", comment: stage.Type.Ru());
     }
 
@@ -228,12 +230,18 @@ public sealed partial class OrderService
         var next = Stage(order, completed + 1);
         next.Status = StageStatus.WaitingForAssignee;
         next.QueuedAt = DateTime.UtcNow;
-        SetStatus(order, completed switch
+        switch (completed)
         {
-            StageType.MeasurementAndApproval => OrderStatus.InProduction,
-            StageType.Production => OrderStatus.ReadyForDelivery,
-            _ => OrderStatus.Assembly
-        }, actor);
+            case StageType.MeasurementAndApproval:
+                SetStatus(order, OrderStatus.InProduction, actor);
+                break;
+            case StageType.Production:
+                SetStatus(order, OrderStatus.ReadyForDelivery, actor);
+                break;
+            case StageType.Delivery when IsSkipped(order, StageType.Delivery):
+                SetStatus(order, OrderStatus.Assembly, actor);
+                break;
+        }
     }
 
     private static OrderStage WorkerStage(Order order, int stageId, int employeeId, AssignmentStatus status)
