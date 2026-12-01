@@ -23,6 +23,10 @@
             <div><dt>Адрес</dt><dd>@order.ExecutionAddress</dd></div>
         }
         <div><dt>Плановый срок заказа</dt><dd>@order.PlannedCompletionDate.ToString("dd.MM.yyyy")</dd></div>
+        @if (type != StageType.Delivery && !string.IsNullOrWhiteSpace(order.Description))
+        {
+            <div><dt>Описание заказа</dt><dd class="multiline">@order.Description</dd></div>
+        }
         @if (type != StageType.Delivery && order.CustomerWishes is not null)
         {
             <div><dt>Пожелания</dt><dd class="multiline">@order.CustomerWishes</dd></div>

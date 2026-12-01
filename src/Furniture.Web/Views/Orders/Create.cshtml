@@ -41,6 +41,7 @@
         }
         <label>Адрес выполнения <input asp-for="ExecutionAddress" maxlength="500" required></label>
         <label>Плановый срок <input asp-for="PlannedCompletionDate" type="date" asp-format="{0:yyyy-MM-dd}" required></label>
+        <label>Описание заказа <textarea asp-for="Description" rows="3"></textarea></label>
         <label>Пожелания клиента <textarea asp-for="CustomerWishes" rows="4"></textarea></label>
         <div class="form-actions"><button class="button button-primary">@ViewData["Title"]</button></div>
     </form>

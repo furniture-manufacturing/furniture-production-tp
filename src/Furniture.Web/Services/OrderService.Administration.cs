@@ -9,6 +9,7 @@ public sealed partial class OrderService
     {
         Require(!IsClosed(order), "Завершённый или отменённый заказ нельзя редактировать.");
         order.ExecutionAddress = form.ExecutionAddress.Trim();
+        order.Description = form.Description?.Trim();
         order.CustomerWishes = form.CustomerWishes?.Trim();
         order.PlannedCompletionDate = form.PlannedCompletionDate!.Value;
         History(order, actor, "Данные заказа обновлены");

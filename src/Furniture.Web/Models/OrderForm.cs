@@ -14,6 +14,9 @@ public sealed class OrderForm
     [StringLength(500, ErrorMessage = "Адрес должен содержать не более 500 символов.")]
     public string ExecutionAddress { get; set; } = string.Empty;
 
+    [Display(Name = "Описание заказа")]
+    public string? Description { get; set; }
+
     [Display(Name = "Пожелания клиента")]
     public string? CustomerWishes { get; set; }
 

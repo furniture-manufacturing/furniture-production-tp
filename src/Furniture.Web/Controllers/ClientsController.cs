@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Furniture.Web.Data;
 using Furniture.Web.Models;
 using Furniture.Web.Services;
@@ -16,9 +17,9 @@ public sealed class ClientsController(FurnitureDbContext db, OrderService orders
         var query = db.Clients.AsNoTracking();
         if (!string.IsNullOrWhiteSpace(q))
         {
-            var value = "%" + q.Trim().Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_") + "%";
-            query = query.Where(client => EF.Functions.ILike(client.FullName, value) ||
-                EF.Functions.ILike(client.Phone, value));
+            var pattern = SearchText.CaseInsensitivePattern(q);
+            query = query.Where(client => Regex.IsMatch(client.FullName, pattern) ||
+                Regex.IsMatch(client.Phone, pattern));
         }
         ViewBag.Clients = await query.OrderBy(client => client.FullName).ThenBy(client => client.Id).ToListAsync(ct);
         return View(new ClientForm());

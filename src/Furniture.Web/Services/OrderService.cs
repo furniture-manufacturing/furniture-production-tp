@@ -43,6 +43,7 @@ public sealed partial class OrderService(FurnitureDbContext db)
                 ResponsibleAdministratorId = administratorId,
                 CreatedAt = DateTime.UtcNow,
                 ExecutionAddress = form.ExecutionAddress.Trim(),
+                Description = form.Description?.Trim(),
                 CustomerWishes = form.CustomerWishes?.Trim(),
                 PlannedCompletionDate = form.PlannedCompletionDate!.Value,
                 ParentOrder = parent,

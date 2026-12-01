@@ -25,6 +25,10 @@
         <div><dt>Адрес выполнения</dt><dd>@Model.ExecutionAddress</dd></div>
         <div><dt>Ответственный</dt><dd>@Model.ResponsibleAdministrator.FullName</dd></div>
         <div><dt>Плановый срок</dt><dd>@Model.PlannedCompletionDate.ToString("dd.MM.yyyy")</dd></div>
+        @if (!string.IsNullOrWhiteSpace(Model.Description))
+        {
+            <div><dt>Описание заказа</dt><dd class="multiline">@Model.Description</dd></div>
+        }
         <div><dt>Пожелания</dt><dd class="multiline">@(Model.CustomerWishes ?? "—")</dd></div>
     </dl>
     @if (!isClosed)
@@ -34,6 +38,7 @@
             <form class="editor-form order-form" asp-action="Edit" asp-route-id="@Model.Id" method="post">
                 <label>Адрес выполнения <input name="ExecutionAddress" value="@Model.ExecutionAddress" maxlength="500" required></label>
                 <label>Плановый срок <input type="date" name="PlannedCompletionDate" value="@Model.PlannedCompletionDate.ToString("yyyy-MM-dd")" required></label>
+                <label>Описание заказа <textarea name="Description" rows="3">@Model.Description</textarea></label>
                 <label>Пожелания клиента <textarea name="CustomerWishes" rows="3">@Model.CustomerWishes</textarea></label>
                 <button class="button button-primary">Сохранить</button>
             </form>

@@ -7,7 +7,7 @@
     </div>
     <dl class="summary">
         <div><dt><a class="text-link" asp-controller="Clients" asp-action="Index">Клиенты</a></dt><dd>@Model.ClientCount</dd></div>
-        <div><dt><a class="text-link" asp-controller="Orders" asp-action="Index">Всего заказов</a></dt><dd>@Model.MainOrders.Count</dd></div>
+        <div><dt><a class="text-link" asp-controller="Orders" asp-action="Index">Всего заказов</a></dt><dd>@(Model.MainOrders.Count + Model.SubOrders.Count)</dd></div>
         <div><dt><a class="text-link" asp-controller="Orders" asp-action="Index" asp-route-waiting="true">Ждут исполнителя</a></dt><dd>@(Model.MainOrders.Waiting + Model.SubOrders.Waiting)</dd></div>
     </dl>
     <section class="section-block">

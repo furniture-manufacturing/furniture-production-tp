@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Furniture.Web.Data;
 using Furniture.Web.Models;
 using Furniture.Web.Services;
@@ -14,13 +15,18 @@ public sealed class OrdersController(FurnitureDbContext db, OrderService orders)
     public async Task<IActionResult> Index(string? q, OrderStatus? status, int? clientId, int? employeeId,
         DateOnly? from, DateOnly? to, bool waiting, CancellationToken ct)
     {
+        if (!ModelState.IsValid || from > to || from is { Year: < 2 } || to == DateOnly.MaxValue)
+            return BadRequest("Проверьте фильтры и период создания заказов.");
+
         var query = db.Orders.AsNoTracking().Include(order => order.Client).AsQueryable();
         if (!string.IsNullOrWhiteSpace(q))
         {
-            var search = "%" + q.Trim().Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_") + "%";
-            var digits = new string(q.Where(char.IsAsciiDigit).ToArray());
-            query = query.Where(order => EF.Functions.ILike(order.Number, search) ||
-                EF.Functions.ILike(order.Client.FullName, search) || EF.Functions.ILike(order.Client.Phone, search) ||
+            var pattern = SearchText.CaseInsensitivePattern(q);
+            var phoneQuery = q.All(character =>
+                char.IsAsciiDigit(character) || char.IsWhiteSpace(character) || character is '+' or '-' or '(' or ')');
+            var digits = phoneQuery ? new string(q.Where(char.IsAsciiDigit).ToArray()) : "";
+            query = query.Where(order => Regex.IsMatch(order.Number, pattern) ||
+                Regex.IsMatch(order.Client.FullName, pattern) || Regex.IsMatch(order.Client.Phone, pattern) ||
                 (digits.Length > 0 && order.Client.Phone.Replace(" ", "").Replace("-", "")
                     .Replace("(", "").Replace(")", "").Contains(digits)));
         }
@@ -36,7 +42,7 @@ public sealed class OrdersController(FurnitureDbContext db, OrderService orders)
             var start = WorkshopDates.Start(from.Value);
             query = query.Where(order => order.CreatedAt >= start);
         }
-        if (to.HasValue && to < DateOnly.MaxValue)
+        if (to.HasValue)
         {
             var end = WorkshopDates.Start(to.Value.AddDays(1));
             query = query.Where(order => order.CreatedAt < end);

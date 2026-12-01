@@ -17,7 +17,7 @@ public sealed class HomeController(FurnitureDbContext db) : Controller
         var today = WorkshopDates.Today;
         var first = from ?? new DateOnly(today.Year, today.Month, 1);
         var last = to ?? today;
-        if (first > last || last == DateOnly.MaxValue || first.Year < 2)
+        if (!ModelState.IsValid || first > last || last == DateOnly.MaxValue || first.Year < 2)
             return BadRequest("Проверьте период статистики.");
         var start = WorkshopDates.Start(first);
         var end = WorkshopDates.Start(last.AddDays(1));
