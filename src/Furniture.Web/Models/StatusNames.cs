@@ -1,6 +1,5 @@
 namespace Furniture.Web.Models;
 
-// Русские названия для отображения (по разделу 5 спецификации)
 public static class StatusNames
 {
     public static string Ru(this OrderStatus s) => s switch
